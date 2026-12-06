@@ -1,0 +1,234 @@
+/* GuideLens Shared SaaS Dashboard Stylesheet */
+
+.block-container {
+    padding-top: 1.25rem !important;
+    padding-bottom: 1.75rem !important;
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+    max-width: 100% !important;
+}
+
+/* Header & Subtitle */
+.gl-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.gl-title {
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.gl-subtitle {
+    font-size: 0.9rem;
+    color: #475569;
+    margin: 0.15rem 0 0 0;
+}
+
+/* Status indicator pill */
+.gl-status-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+}
+
+.gl-status-online {
+    background: #ecfdf5;
+    border-color: #86efac;
+    color: #166534;
+}
+
+.gl-status-offline {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #991b1b;
+}
+
+/* SaaS KPI Metric Cards */
+.gl-kpi-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-top: 3px solid var(--accent, #2563eb);
+    border-radius: 10px;
+    padding: 0.75rem 0.95rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+    margin-bottom: 0.5rem;
+}
+
+.gl-kpi-label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+    margin-bottom: 0.2rem;
+}
+
+.gl-kpi-value {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+.gl-kpi-sub {
+    font-size: 0.75rem;
+    color: #64748b;
+    margin-top: 0.2rem;
+}
+
+/* Color-Coded Verdict Pill Badges */
+.gl-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.gl-pill-reported {
+    background-color: #dcfce7;
+    color: #15803d;
+    border: 1px solid #86efac;
+}
+
+.gl-pill-partly {
+    background-color: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fcd34d;
+}
+
+.gl-pill-not {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+}
+
+.gl-pill-manual {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+    border: 1px solid #93c5fd;
+}
+
+.gl-pill-na {
+    background-color: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
+
+/* Inside Expander: Quote Callout, Missing Tags, Requirement Summary */
+.gl-quote-box {
+    background: #f8fafc;
+    border-left: 3px solid #2563eb;
+    border-top: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    border-radius: 0 8px 8px 0;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: #1e293b;
+    margin: 0.4rem 0 0.6rem 0;
+}
+
+.gl-quote-empty {
+    font-size: 0.83rem;
+    color: #64748b;
+    font-style: italic;
+    margin: 0.3rem 0 0.55rem 0;
+}
+
+.gl-section-kicker {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    margin: 0.45rem 0 0.2rem 0;
+}
+
+.gl-tag-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0.25rem 0 0.6rem 0;
+}
+
+.gl-tag {
+    display: inline-block;
+    background: #fff7ed;
+    color: #9a3412;
+    border: 1px solid #fed7aa;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 0.76rem;
+    font-weight: 500;
+}
+
+.gl-req-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.83rem;
+    color: #334155;
+    line-height: 1.45;
+}
+
+/* Compact Feature Cards on Home Page */
+.gl-feature-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    margin-bottom: 0.75rem;
+}
+
+.gl-feature-card h3 {
+    margin: 0 0 0.35rem 0;
+    font-size: 1.05rem;
+    color: #0f172a;
+}
+
+.gl-feature-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #475569;
+    line-height: 1.45;
+}
+
+/* Tighten expander spacing inside split-screen list */
+[data-testid="stExpander"] {
+    border-radius: 8px !important;
+    border: 1px solid #e2e8f0 !important;
+    background-color: #ffffff !important;
+    margin-bottom: 0.4rem !important;
+}
+
+[data-testid="stExpander"] summary {
+    padding-top: 0.48rem !important;
+    padding-bottom: 0.48rem !important;
+    font-size: 0.88rem !important;
+    font-weight: 500 !important;
+}

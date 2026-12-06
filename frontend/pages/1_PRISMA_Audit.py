@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import collections
+import html
 import io
 import json
 import os
@@ -16,13 +17,14 @@ import streamlit as st
 from streamlit_pdf_viewer import pdf_viewer
 
 
-# Ensure frontend root is importable regardless of working directory
 FRONTEND_DIR = Path(__file__).resolve().parent.parent
 if str(FRONTEND_DIR) not in sys.path:
     sys.path.insert(0, str(FRONTEND_DIR))
 
 from components.item_card import (  # noqa: E402
-    render_check_manually_alert,
+    inject_styles,
+    render_check_manually_banner,
+    render_metric_card,
     render_prisma_item_group,
 )
 
@@ -38,36 +40,108 @@ st.set_page_config(
     page_title="PRISMA 2020 Audit | GuideLens",
     page_icon="📋",
     layout="wide",
+    initial_sidebar_state="collapsed",
+)
+inject_styles()
+
+st.markdown(
+    """
+    <div class="gl-header">
+        <div>
+            <h1 class="gl-title">📋 PRISMA 2020 Compliance Audit</h1>
+            <p class="gl-subtitle">
+                Upload a systematic review PDF, run deterministic evidence verification, and inspect quotes side-by-side.
+            </p>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
 
-st.title("📋 PRISMA 2020 Audit (Split-Screen)")
-st.caption(
-    "Upload a systematic review or meta-analysis PDF to generate an evidence-verified "
-    "27-item (42 sub-item) PRISMA 2020 audit with color-coded PDF highlights."
-)
+report = st.session_state.get("audit_report")
+pdf_bytes = st.session_state.get("audit_pdf_bytes", b"")
 
-uploaded_file = st.file_uploader(
-    "Upload Systematic Review / Meta-Analysis PDF",
-    type=["pdf"],
-    key="audit_pdf_uploader",
-)
-
-col_btn, col_opt = st.columns([1.2, 2.8])
-with col_btn:
-    run_clicked = st.button(
-        "Run PRISMA 2020 Check",
-        type="primary",
-        disabled=uploaded_file is None,
-        use_container_width=True,
+# Prepare export payloads ahead of toolbar rendering
+csv_data = ""
+json_data = ""
+file_stem = "report"
+if report:
+    file_stem = Path(report["filename"]).stem
+    json_data = json.dumps(report, indent=2)
+    df_export = pd.DataFrame(
+        [
+            {
+                "item_id": it["item_id"],
+                "item_number": it["item_number"],
+                "section": it["section"],
+                "topic": it["topic"],
+                "check_method": it["check_method"],
+                "judge_verdict": it["judge_verdict"],
+                "final_verdict": it["final_verdict"],
+                "page_number": it["page_number"],
+                "quote_verified_in_pdf": it["quote_verified_in_pdf"],
+                "evidence_quote": it["evidence_quote"],
+                "missing_details": "; ".join(it.get("missing_details") or []),
+                "vague_phrases_found": "; ".join(it.get("vague_phrases_found") or []),
+                "verifier_reason": it["verifier_reason"],
+            }
+            for it in report["items"]
+        ]
     )
-with col_opt:
-    st.caption(
-        "Runs Steps 1–6 via FastAPI (`POST /analyze`). Highlight colors: "
-        "🟢 Green = Reported, 🟡 Yellow = Partly Reported, 🔵 Blue = Check Manually."
+    csv_buf = io.StringIO()
+    df_export.to_csv(csv_buf, index=False)
+    csv_data = csv_buf.getvalue()
+
+# Compact Single-Row Top Toolbar
+with st.container(border=True):
+    tb_up, tb_run, tb_csv, tb_json, tb_pdf = st.columns(
+        [2.3, 1.15, 0.55, 0.55, 0.9],
+        vertical_alignment="center",
     )
+    with tb_up:
+        uploaded_file = st.file_uploader(
+            "Upload Systematic Review PDF",
+            type=["pdf"],
+            key="audit_pdf_uploader",
+            label_visibility="collapsed",
+        )
+    with tb_run:
+        run_clicked = st.button(
+            "Run PRISMA 2020 Check",
+            type="primary",
+            disabled=uploaded_file is None,
+            use_container_width=True,
+        )
+    with tb_csv:
+        st.download_button(
+            label="CSV",
+            data=csv_data,
+            file_name=f"guidelens_{file_stem}.csv",
+            mime="text/csv",
+            disabled=not bool(csv_data),
+            use_container_width=True,
+        )
+    with tb_json:
+        st.download_button(
+            label="JSON",
+            data=json_data,
+            file_name=f"guidelens_{file_stem}.json",
+            mime="application/json",
+            disabled=not bool(json_data),
+            use_container_width=True,
+        )
+    with tb_pdf:
+        st.download_button(
+            label="Annotated PDF",
+            data=pdf_bytes,
+            file_name=f"guidelens_highlighted_{file_stem}.pdf",
+            mime="application/pdf",
+            disabled=not bool(pdf_bytes),
+            use_container_width=True,
+        )
 
 if run_clicked and uploaded_file is not None:
-    with st.spinner("Running GuideLens 6-step pipeline (parsing, RAG, Gemini Judge, Verifier, PDF highlighting)..."):
+    with st.spinner("Running GuideLens 6-step pipeline..."):
         try:
             files = {
                 "file": (
@@ -77,7 +151,10 @@ if run_clicked and uploaded_file is not None:
                 )
             }
             resp = requests.post(
-                f"{API_URL}/analyze", files=files, timeout=300, proxies=LOCAL_PROXIES
+                f"{API_URL}/analyze",
+                files=files,
+                timeout=300,
+                proxies=LOCAL_PROXIES,
             )
             resp.raise_for_status()
             report = resp.json()
@@ -94,133 +171,100 @@ if run_clicked and uploaded_file is not None:
 
             st.session_state["audit_report"] = report
             st.session_state["audit_pdf_bytes"] = pdf_bytes
+            st.rerun()
         except requests.RequestException as exc:
             st.error(f"Backend API request failed: {exc}")
-
-report = st.session_state.get("audit_report")
-pdf_bytes = st.session_state.get("audit_pdf_bytes", b"")
 
 if report:
     summary = report["summary"]
     items: List[Dict] = report["items"]
 
-    st.markdown(f"**Document:** {report['title']} ({report['num_pages']} pages)")
-    if not report.get("is_meta_analysis", True):
-        st.caption(
-            "Detected as systematic review without quantitative meta-analysis pooling "
-            "(meta-analysis-only items marked `Not Applicable` where appropriate)."
-        )
+    # Document Title Strip
+    st.markdown(
+        f'<div style="font-size:0.86rem;color:#334155;margin:0.1rem 0 0.45rem 0;">'
+        f"<strong>Document:</strong> {html.escape(report['title'])} · "
+        f"{report['num_pages']} pages · "
+        f"{'Meta-Analysis' if report.get('is_meta_analysis') else 'Systematic Review (No Pooling)'}"
+        f" · {summary['not_applicable']} N/A item(s)</div>",
+        unsafe_allow_html=True,
+    )
 
     # Top Summary Metric Cards
-    m1, m2, m3, m4, m5, m6 = st.columns(6)
-    m1.metric("Compliance", f"{summary['compliance_percentage']}%")
-    m2.metric("🟢 Reported", summary["reported"])
-    m3.metric("🟡 Partly Reported", summary["partly_reported"])
-    m4.metric("🔴 Not Reported", summary["not_reported"])
-    m5.metric("🔵 Check Manually", summary["check_manually"])
-    m6.metric("⚪ Not Applicable", summary["not_applicable"])
-
-    # Dedicated Check Manually Alert Box
-    render_check_manually_alert(items)
-
-    # Export Controls (CSV & JSON & Highlighted PDF)
-    exp_col1, exp_col2, exp_col3 = st.columns(3)
-    with exp_col1:
-        st.download_button(
-            label="Download JSON Report",
-            data=json.dumps(report, indent=2),
-            file_name=f"guidelens_audit_{Path(report['filename']).stem}.json",
-            mime="application/json",
-            use_container_width=True,
+    k1, k2, k3, k4, k5 = st.columns(5)
+    with k1:
+        render_metric_card(
+            "Compliance",
+            f"{summary['compliance_percentage']}%",
+            accent="#2563eb",
+            subtext=f"{summary['total_items']} sub-items audited",
         )
-    with exp_col2:
-        df_export = pd.DataFrame(
-            [
-                {
-                    "item_id": it["item_id"],
-                    "item_number": it["item_number"],
-                    "section": it["section"],
-                    "topic": it["topic"],
-                    "check_method": it["check_method"],
-                    "judge_verdict": it["judge_verdict"],
-                    "final_verdict": it["final_verdict"],
-                    "page_number": it["page_number"],
-                    "quote_verified_in_pdf": it["quote_verified_in_pdf"],
-                    "evidence_quote": it["evidence_quote"],
-                    "missing_details": "; ".join(it.get("missing_details") or []),
-                    "vague_phrases_found": "; ".join(it.get("vague_phrases_found") or []),
-                    "verifier_reason": it["verifier_reason"],
-                }
-                for it in items
-            ]
-        )
-        csv_buf = io.StringIO()
-        df_export.to_csv(csv_buf, index=False)
-        st.download_button(
-            label="Download CSV Checklist",
-            data=csv_buf.getvalue(),
-            file_name=f"guidelens_audit_{Path(report['filename']).stem}.csv",
-            mime="text/csv",
-            use_container_width=True,
-        )
-    with exp_col3:
-        if pdf_bytes:
-            st.download_button(
-                label="Download Highlighted PDF",
-                data=pdf_bytes,
-                file_name=f"guidelens_highlighted_{report['filename']}",
-                mime="application/pdf",
-                use_container_width=True,
-            )
+    with k2:
+        render_metric_card("Reported", summary["reported"], accent="#16a34a")
+    with k3:
+        render_metric_card("Partly Reported", summary["partly_reported"], accent="#d97706")
+    with k4:
+        render_metric_card("Not Reported", summary["not_reported"], accent="#dc2626")
+    with k5:
+        render_metric_card("Check Manually", summary["check_manually"], accent="#2563eb")
 
-    st.markdown("---")
+    # Compact Collapsible Check Manually Banner
+    render_check_manually_banner(items)
 
-    # Split-Screen View: Left = 27 PRISMA items, Right = Highlighted PDF
-    left_col, right_col = st.columns([1.05, 1.0], gap="large")
+    # True Independent Split-Screen Columns
+    left_col, right_col = st.columns([1.05, 1.15], gap="medium")
 
     with left_col:
-        st.subheader("PRISMA 2020 Checklist (27 Items)")
-        verdict_filter = st.multiselect(
-            "Filter by Final Verdict",
+        st.markdown("**PRISMA 2020 Checklist (27 Items)**")
+        selected_status = st.pills(
+            "Filter by status",
             options=[
-                "Reported",
-                "Partly Reported",
+                "All",
                 "Not Reported",
-                "Check Manually",
-                "Not Applicable",
-            ],
-            default=[
-                "Reported",
                 "Partly Reported",
-                "Not Reported",
                 "Check Manually",
-                "Not Applicable",
+                "Reported",
             ],
+            default="All",
+            label_visibility="collapsed",
+            key="audit_status_pills",
         )
+        active_filter = selected_status or "All"
 
         grouped: Dict[int, List[Dict]] = collections.defaultdict(list)
         for it in items:
-            if it["final_verdict"] in verdict_filter:
+            if active_filter == "All" or it["final_verdict"] == active_filter:
                 grouped[int(it["item_number"])].append(it)
 
-        if not grouped:
-            st.info("No PRISMA items match the selected verdict filter.")
-        else:
-            for item_num in sorted(grouped.keys()):
-                render_prisma_item_group(item_num, grouped[item_num])
+        with st.container(height=740, border=True):
+            if not grouped:
+                st.info(f"No PRISMA items with status `{active_filter}`.")
+            else:
+                for item_num in sorted(grouped.keys()):
+                    render_prisma_item_group(item_num, grouped[item_num])
 
     with right_col:
-        st.subheader(
-            f"Highlighted PDF ({report.get('highlighted_items_count', 0)} items annotated)"
+        hl_count = report.get("highlighted_items_count", 0)
+        st.markdown(
+            f"**Annotated PDF Viewer** · "
+            f'<span class="gl-pill gl-pill-reported">🟢 Reported</span> '
+            f'<span class="gl-pill gl-pill-partly">🟡 Partly</span> '
+            f'<span class="gl-pill gl-pill-manual">🔵 Check Manually</span> '
+            f'<span style="color:#64748b;font-size:0.8rem;">({hl_count} highlighted)</span>',
+            unsafe_allow_html=True,
         )
-        if pdf_bytes:
-            pdf_viewer(
-                input=pdf_bytes,
-                width="100%",
-                height=850,
-                key=f"pdf_viewer_{report.get('pdf_id', 'latest')}",
-            )
-        else:
-            st.warning("Highlighted PDF preview is not available.")
+        with st.container(height=740, border=True):
+            if pdf_bytes:
+                pdf_viewer(
+                    input=pdf_bytes,
+                    width="100%",
+                    render_text=True,
+                    show_page_separator=True,
+                    zoom_level="auto",
+                    key=f"pdf_viewer_{report.get('pdf_id', 'latest')}",
+                )
+            else:
+                st.warning("Annotated PDF preview is not available.")
 else:
-    st.info("Upload a PDF above and click **Run PRISMA 2020 Check** to start.")
+    st.info(
+        "Upload a systematic review PDF in the toolbar above and click **Run PRISMA 2020 Check**."
+    )

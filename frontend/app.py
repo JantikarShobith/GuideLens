@@ -3,9 +3,18 @@
 from __future__ import annotations
 
 import os
+import sys
+from pathlib import Path
 
 import requests
 import streamlit as st
+
+
+FRONTEND_DIR = Path(__file__).resolve().parent
+if str(FRONTEND_DIR) not in sys.path:
+    sys.path.insert(0, str(FRONTEND_DIR))
+
+from components.item_card import inject_styles, render_metric_card  # noqa: E402
 
 
 API_URL = os.getenv("GUIDELENS_API_URL", "http://127.0.0.1:8000")
@@ -19,67 +28,82 @@ st.set_page_config(
     page_title="GuideLens — PRISMA 2020 Audit",
     page_icon="🔎",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
+)
+inject_styles()
+
+# Top SaaS Header Bar
+api_online = False
+sub_item_count = 42
+try:
+    resp = requests.get(f"{API_URL}/health", timeout=2, proxies=LOCAL_PROXIES)
+    if resp.ok:
+        api_online = True
+        sub_item_count = resp.json().get("checklist_sub_items", 42)
+except requests.RequestException:
+    api_online = False
+
+status_badge = (
+    f'<span class="gl-status-dot gl-status-online">● API Connected · {sub_item_count} sub-items</span>'
+    if api_online
+    else '<span class="gl-status-dot gl-status-offline">● API Offline (start uvicorn on :8000)</span>'
 )
 
-st.title("🔎 GuideLens: Automated PRISMA 2020 Reporting Checker")
-st.caption(
-    "Evidence-verified PRISMA 2020 auditing with local RAG retrieval, Gemini LLM Judge, "
-    "deterministic Python code verification, and color-coded PDF highlights."
+st.markdown(
+    f"""
+    <div class="gl-header">
+        <div>
+            <h1 class="gl-title">🔎 GuideLens · PRISMA 2020 Compliance Suite</h1>
+            <p class="gl-subtitle">
+                Evidence-verified systematic review auditing with local RAG, Gemini LLM Judge, and deterministic Python verification.
+            </p>
+        </div>
+        <div>{status_badge}</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
 
-with st.sidebar:
-    st.subheader("Backend Connection")
-    st.code(API_URL, language=None)
-    try:
-        resp = requests.get(f"{API_URL}/health", timeout=3, proxies=LOCAL_PROXIES)
-        if resp.ok:
-            data = resp.json()
-            st.success(
-                f"API Online ({data.get('checklist_sub_items', 42)} sub-items loaded)"
-            )
-        else:
-            st.error(f"API returned HTTP {resp.status_code}")
-    except requests.RequestException:
-        st.warning(
-            "FastAPI server not reachable. Start it with:\n"
-            "`uvicorn backend.api:app --reload --port 8000`"
-        )
+# Quick Workspace KPI Strip
+k1, k2, k3, k4 = st.columns(4)
+with k1:
+    render_metric_card("PRISMA Checklist", "27 Items", accent="#2563eb", subtext="42 granular sub-items")
+with k2:
+    render_metric_card("Local Retrieval", "MiniLM-L6-v2", accent="#0d9488", subtext="Section-aware top-k RAG")
+with k3:
+    render_metric_card("Verification Layer", "Pure Python", accent="#16a34a", subtext="Quote + element + abstention")
+with k4:
+    render_metric_card("Highlight Colors", "3 States", accent="#d97706", subtext="Green · Yellow · Blue")
 
-    st.markdown("---")
-    st.markdown(
-        "**Highlight Legend**\n"
-        "- 🟢 **Green**: Reported\n"
-        "- 🟡 **Yellow**: Partly Reported\n"
-        "- 🔴 **Red**: Not Reported (left panel)\n"
-        "- 🔵 **Blue**: Check Manually\n"
-        "- ⚪ **Gray**: Not Applicable"
-    )
+st.markdown("")
 
-col1, col2 = st.columns(2)
+col1, col2 = st.columns(2, gap="medium")
 with col1:
-    st.subheader("1. PRISMA 2020 Audit (Split-Screen)")
-    st.write(
-        "Upload a systematic review PDF to run all 6 GuideLens steps, inspect all 27 "
-        "expandable PRISMA items on the left, and view color-coded highlights on the right."
+    st.markdown(
+        """
+        <div class="gl-feature-card">
+            <h3>📋 PRISMA 2020 Split-Screen Audit</h3>
+            <p>
+                Upload a systematic review PDF, inspect all 27 collapsible PRISMA items on the left
+                with status filter pills, and read the color-annotated PDF side-by-side on the right.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
-    st.page_link("pages/1_PRISMA_Audit.py", label="Open PRISMA 2020 Audit", icon="📋")
+    st.page_link("pages/1_PRISMA_Audit.py", label="Open PRISMA 2020 Audit →", use_container_width=True)
 
 with col2:
-    st.subheader("2. Plain LLM vs. GuideLens Compare Mode")
-    st.write(
-        "Run V1 (Plain LLM) side-by-side against V4 (Full GuideLens) on the same PDF "
-        "to inspect over-generosity gaps caught by the deterministic Python Verifier."
+    st.markdown(
+        """
+        <div class="gl-feature-card">
+            <h3>⚖️ Plain LLM (V1) vs. GuideLens (V4) Compare</h3>
+            <p>
+                Benchmark a plain LLM prompt against full GuideLens on the same PDF to surface
+                over-generous "Reported" claims caught by deterministic verification.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
-    st.page_link("pages/2_Compare_Mode.py", label="Open Compare Mode", icon="⚖️")
-
-st.markdown("---")
-st.markdown(
-    "### 6-Step Modular Pipeline\n"
-    "1. **PDF Parser (`step1_pdf_parser.py`)** — PyMuPDF page & section extraction.\n"
-    "2. **Rule Checker (`step2_rule_checker.py`)** — Fast regex checks for Title, Flow, and Registration.\n"
-    "3. **Local Retriever (`step3_retriever.py`)** — `all-MiniLM-L6-v2` section-aware top-k retrieval.\n"
-    "4. **LLM Judge (`step4_llm_judge.py`)** — Gemini structured JSON verdict + verbatim quote.\n"
-    "5. **Deterministic Verifier (`step5_verifier.py`)** — Pure Python quote & sub-requirement verification + `Check Manually` abstention.\n"
-    "6. **PDF Highlighter (`step6_pdf_highlighter.py`)** — PyMuPDF Green/Yellow/Blue PDF annotation."
-)
+    st.page_link("pages/2_Compare_Mode.py", label="Open Compare Mode →", use_container_width=True)

@@ -1,35 +1,86 @@
-"""Reusable UI components for displaying PRISMA 2020 items and alerts."""
+"""Reusable SaaS UI components for GuideLens PRISMA 2020 dashboards."""
 
 from __future__ import annotations
 
 import html
-from typing import Dict, List
+from pathlib import Path
+from typing import Dict, List, Optional
 
 import streamlit as st
 
 
-VERDICT_STYLES: Dict[str, Dict[str, str]] = {
-    "Reported": {"color": "#28a745", "bg": "#eaf7ee", "icon": "🟢"},
-    "Partly Reported": {"color": "#b58900", "bg": "#fff8e1", "icon": "🟡"},
-    "Not Reported": {"color": "#dc3545", "bg": "#fdecea", "icon": "🔴"},
-    "Check Manually": {"color": "#007bff", "bg": "#e8f2ff", "icon": "🔵"},
-    "Not Applicable": {"color": "#6c757d", "bg": "#f1f3f5", "icon": "⚪"},
+STYLES_PATH = Path(__file__).resolve().parent.parent / "styles.css"
+
+VERDICT_META: Dict[str, Dict[str, str]] = {
+    "Reported": {
+        "css": "gl-pill-reported",
+        "accent": "#16a34a",
+        "icon": "🟢",
+        "label": "Reported",
+    },
+    "Partly Reported": {
+        "css": "gl-pill-partly",
+        "accent": "#d97706",
+        "icon": "🟡",
+        "label": "Partly Reported",
+    },
+    "Not Reported": {
+        "css": "gl-pill-not",
+        "accent": "#dc2626",
+        "icon": "🔴",
+        "label": "Not Reported",
+    },
+    "Check Manually": {
+        "css": "gl-pill-manual",
+        "accent": "#2563eb",
+        "icon": "🔵",
+        "label": "Check Manually",
+    },
+    "Not Applicable": {
+        "css": "gl-pill-na",
+        "accent": "#64748b",
+        "icon": "⚪",
+        "label": "Not Applicable",
+    },
 }
 
 
-def badge_html(verdict: str) -> str:
-    """Return an inline HTML pill badge styled with the GuideLens color standard."""
-    style = VERDICT_STYLES.get(verdict, VERDICT_STYLES["Not Applicable"])
-    safe_verdict = html.escape(verdict)
-    return (
-        f'<span style="background-color:{style["bg"]}; color:{style["color"]}; '
-        f'border:1px solid {style["color"]}; padding:2px 8px; border-radius:12px; '
-        f'font-size:0.82rem; font-weight:600;">{style["icon"]} {safe_verdict}</span>'
+def inject_styles() -> None:
+    """Inject the shared GuideLens stylesheet once per page render."""
+    if STYLES_PATH.exists():
+        css = STYLES_PATH.read_text(encoding="utf-8")
+        st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
+
+
+def render_metric_card(
+    label: str,
+    value: str | int,
+    accent: str = "#2563eb",
+    subtext: Optional[str] = None,
+) -> None:
+    """Render a clean bordered SaaS KPI card with a subtle drop shadow."""
+    sub_html = f'<div class="gl-kpi-sub">{html.escape(subtext)}</div>' if subtext else ""
+    st.markdown(
+        f"""
+        <div class="gl-kpi-card" style="--accent: {accent};">
+            <div class="gl-kpi-label">{html.escape(label)}</div>
+            <div class="gl-kpi-value">{html.escape(str(value))}</div>
+            {sub_html}
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
 
+def badge_html(verdict: str) -> str:
+    """Return a crisp color-coded pill badge HTML span."""
+    meta = VERDICT_META.get(verdict, VERDICT_META["Not Applicable"])
+    safe_label = html.escape(verdict)
+    return f'<span class="gl-pill {meta["css"]}">{meta["icon"]} {safe_label}</span>'
+
+
 def aggregate_group_verdict(sub_items: List[Dict]) -> str:
-    """Compute a summary verdict label for a multi-sub-item PRISMA item."""
+    """Compute an overall status verdict for a multi-sub-item PRISMA item."""
     verdicts = [it["final_verdict"] for it in sub_items]
     if "Check Manually" in verdicts:
         return "Check Manually"
@@ -43,88 +94,117 @@ def aggregate_group_verdict(sub_items: List[Dict]) -> str:
     return "Partly Reported"
 
 
-def render_check_manually_alert(items: List[Dict]) -> None:
-    """Render a prominent alert box listing items flagged for manual verification."""
+def render_check_manually_banner(items: List[Dict]) -> None:
+    """Render a compact collapsible Check Manually banner showing count + item IDs."""
     flagged = [it for it in items if it.get("final_verdict") == "Check Manually"]
     if not flagged:
-        st.success(
-            "No items triggered `Check Manually` — every verified quote and deterministic check aligned."
+        st.markdown(
+            '<div style="margin:0.25rem 0 0.65rem 0;">'
+            '<span class="gl-pill gl-pill-reported">🟢 0 items flagged for Check Manually</span>'
+            "</div>",
+            unsafe_allow_html=True,
         )
         return
 
-    lines = [
-        f"**{len(flagged)} item(s) require human review (`Check Manually`)** "
-        "because the LLM Judge and deterministic Python Verifier disagreed or a quote could not be verified:"
-    ]
-    for it in flagged:
-        pg = f"p.{it['page_number']}" if it.get("page_number") else "page unknown"
-        lines.append(
-            f"- **Item {it['item_id']} ({it['topic']})** [{pg}]: {it.get('verifier_reason', '')}"
-        )
-    st.info("\n".join(lines), icon="🔵")
+    ids_preview = ", ".join(it["item_id"] for it in flagged[:10])
+    if len(flagged) > 10:
+        ids_preview += f" (+{len(flagged) - 10} more)"
+
+    with st.expander(
+        f"🔵 {len(flagged)} item(s) flagged for Check Manually · Items: {ids_preview}",
+        expanded=False,
+    ):
+        for it in flagged:
+            pg = f"p.{it['page_number']}" if it.get("page_number") else "page n/a"
+            reason = it.get("verifier_reason") or "Requires manual verification."
+            st.markdown(
+                f"- **Item {it['item_id']} ({it['topic']})** · `{pg}` — {reason}"
+            )
 
 
-def _render_single_subitem(item: Dict, show_sub_header: bool) -> None:
-    """Render the audit details for one PRISMA item or sub-item."""
+def _render_subitem_body(item: Dict, show_sub_header: bool) -> None:
+    """Render clean, decluttered details: Quote callout, Missing tags, Requirement."""
     verdict = item["final_verdict"]
-    judge_verdict = item.get("judge_verdict", verdict)
+    page_num = item.get("page_number")
+    page_txt = f"Page {page_num}" if page_num else "Page N/A"
 
     if show_sub_header:
         st.markdown(
-            f"**Sub-item {item['item_id']} — {item['topic']}** &nbsp; {badge_html(verdict)}",
+            f"**{item['item_id']} · {html.escape(item['topic'])}** &nbsp; "
+            f"{badge_html(verdict)} &nbsp; "
+            f'<span style="color:#64748b;font-size:0.8rem;">{page_txt}</span>',
             unsafe_allow_html=True,
         )
     else:
-        st.markdown(badge_html(verdict), unsafe_allow_html=True)
+        st.markdown(
+            f"{badge_html(verdict)} &nbsp; "
+            f'<span style="color:#64748b;font-size:0.8rem;">{page_txt}</span>',
+            unsafe_allow_html=True,
+        )
 
-    st.caption(f"**PRISMA 2020 Requirement:** {item['requirement']}")
-
-    col_meta1, col_meta2, col_meta3 = st.columns(3)
-    col_meta1.markdown(f"**Method:** `{item.get('check_method', 'llm_plus_verifier')}`")
-    col_meta2.markdown(f"**Judge Verdict:** `{judge_verdict}`")
-    page_label = f"Page {item['page_number']}" if item.get("page_number") else "N/A"
-    col_meta3.markdown(f"**Location:** `{page_label}`")
-
+    # (a) Evidence Quote in a styled callout box
     quote = (item.get("evidence_quote") or "").strip()
+    st.markdown('<div class="gl-section-kicker">Evidence Quote</div>', unsafe_allow_html=True)
     if quote:
-        verified_tag = "Verified in PDF" if item.get("quote_verified_in_pdf") else "Unverified Quote"
-        st.markdown(f"**Evidence Quote ({verified_tag}):**")
-        st.code(quote, language=None)
+        st.markdown(
+            f'<div class="gl-quote-box">{html.escape(quote)}</div>',
+            unsafe_allow_html=True,
+        )
     else:
-        st.markdown("**Evidence Quote:** _None extracted_")
+        st.markdown(
+            '<div class="gl-quote-empty">No verbatim evidence quote found in document.</div>',
+            unsafe_allow_html=True,
+        )
 
-    missing = item.get("missing_details") or []
-    if missing:
-        st.warning(f"**Missing / Incomplete Details:** {', '.join(missing)}")
+    # (b) Missing Details as compact tags
+    missing = list(item.get("missing_details") or [])
+    vague = list(item.get("vague_phrases_found") or [])
+    tags = missing + [f"vague: {v}" for v in vague]
+    if tags:
+        st.markdown('<div class="gl-section-kicker">Missing Details</div>', unsafe_allow_html=True)
+        tags_html = "".join(f'<span class="gl-tag">{html.escape(str(t))}</span>' for t in tags)
+        st.markdown(f'<div class="gl-tag-wrap">{tags_html}</div>', unsafe_allow_html=True)
 
-    vague = item.get("vague_phrases_found") or []
-    if vague:
-        st.warning(f"**Vague Wording Detected:** {', '.join(vague)}")
-
-    if item.get("verifier_reason"):
-        st.markdown(f"**Verifier Notes:** {item['verifier_reason']}")
+    # (c) PRISMA Requirement summary
+    st.markdown('<div class="gl-section-kicker">PRISMA Requirement</div>', unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="gl-req-box">{html.escape(item["requirement"])}</div>',
+        unsafe_allow_html=True,
+    )
 
 
 def render_prisma_item_group(item_number: int, sub_items: List[Dict]) -> None:
-    """Render one expandable PRISMA item (1..27), nesting sub-items when present."""
+    """Render one PRISMA item (1..27) collapsed by default with a 1-line summary label."""
     group_verdict = (
         sub_items[0]["final_verdict"]
         if len(sub_items) == 1
         else aggregate_group_verdict(sub_items)
     )
-    icon = VERDICT_STYLES.get(group_verdict, VERDICT_STYLES["Not Applicable"])["icon"]
+    meta = VERDICT_META.get(group_verdict, VERDICT_META["Not Applicable"])
     base_topic = sub_items[0]["topic"].split(" (")[0]
-    section = sub_items[0]["section"]
-    sub_count_label = f" ({len(sub_items)} sub-items)" if len(sub_items) > 1 else ""
 
-    header = (
-        f"{icon} Item {item_number}: {base_topic}{sub_count_label} "
-        f"— [{section}] — {group_verdict}"
-    )
-    expanded_default = group_verdict in ("Check Manually", "Partly Reported")
+    pages = sorted({int(it["page_number"]) for it in sub_items if it.get("page_number")})
+    if not pages:
+        page_label = "—"
+    elif len(pages) == 1:
+        page_label = f"p.{pages[0]}"
+    else:
+        page_label = f"pp.{pages[0]}–{pages[-1]}"
 
-    with st.expander(header, expanded=expanded_default):
+    id_label = sub_items[0]["item_id"] if len(sub_items) == 1 else f"Item {item_number}"
+    if len(sub_items) == 1:
+        label = f"Item {id_label} · {base_topic} · {meta['icon']} {group_verdict} · {page_label}"
+    else:
+        label = (
+            f"{id_label} ({len(sub_items)} sub-items) · {base_topic} · "
+            f"{meta['icon']} {group_verdict} · {page_label}"
+        )
+
+    with st.expander(label, expanded=False):
         for idx, sub in enumerate(sub_items):
             if idx > 0:
-                st.divider()
-            _render_single_subitem(sub, show_sub_header=len(sub_items) > 1)
+                st.markdown(
+                    '<hr style="margin:0.75rem 0;border:none;border-top:1px solid #e2e8f0;">',
+                    unsafe_allow_html=True,
+                )
+            _render_subitem_body(sub, show_sub_header=len(sub_items) > 1)
