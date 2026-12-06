@@ -1,0 +1,1044 @@
+{
+  "guideline": "PRISMA 2020",
+  "version": "2020",
+  "reference": "Page MJ, McKenzie JE, Bossuyt PM, et al. The PRISMA 2020 statement: an updated guideline for reporting systematic reviews. BMJ 2021;372:n71.",
+  "total_items": 27,
+  "total_sub_items": 42,
+  "items": [
+    {
+      "id": "1",
+      "item_number": 1,
+      "section": "Title",
+      "topic": "Title",
+      "requirement": "Identify the report as a systematic review.",
+      "target_sections": ["Title", "Header", "Abstract"],
+      "check_type": "rule_based",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "systematic_review_identifier",
+          "description": "Explicitly identifies the report as a systematic review (or meta-analysis/scoping review where applicable) in the title.",
+          "patterns": [
+            "systematic\\s+review",
+            "systematic\\s+literature\\s+review",
+            "meta-?analysis",
+            "systematic\\s+mapping\\s+study"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "a review of",
+        "literature review",
+        "overview of"
+      ]
+    },
+    {
+      "id": "2",
+      "item_number": 2,
+      "section": "Abstract",
+      "topic": "Abstract",
+      "requirement": "See the PRISMA 2020 for Abstracts checklist (structured summary covering background, objectives, eligibility criteria, information sources, risk of bias, included studies, synthesis of results, limitations, and funding/registration).",
+      "target_sections": ["Abstract"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "abstract_objectives_and_methods",
+          "description": "Abstract states objectives, eligibility criteria, and information sources/databases.",
+          "patterns": [
+            "objective|aim|purpose|background",
+            "database|pubmed|scopus|ieee|web of science|medline|embase|cochrane|google scholar|searched",
+            "eligib|inclus|exclus|criteria"
+          ]
+        },
+        {
+          "name": "abstract_results_and_conclusions",
+          "description": "Abstract summarizes included study count, main findings/synthesis, and conclusions or limitations.",
+          "patterns": [
+            "\\b\\d+\\s+(studies|articles|papers|records|trials)\\b|included\\s+\\d+",
+            "result|finding|conclu|limit"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "various studies were reviewed",
+        "results are discussed"
+      ]
+    },
+    {
+      "id": "3",
+      "item_number": 3,
+      "section": "Introduction",
+      "topic": "Rationale",
+      "requirement": "Describe the rationale for the review in the context of existing knowledge.",
+      "target_sections": ["Introduction", "Background"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "existing_knowledge_gap",
+          "description": "Explains what is currently known, gaps in prior literature or previous reviews, and why this review is needed.",
+          "patterns": [
+            "previous\\s+(reviews?|studies|meta-?analyses)|existing\\s+(literature|knowledge|evidence|studies)|prior\\s+(work|reviews?)|gap|lack\\s+of|however|nevertheless|rationale|why\\s+this\\s+review"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "this topic is important",
+        "more research is needed"
+      ]
+    },
+    {
+      "id": "4",
+      "item_number": 4,
+      "section": "Introduction",
+      "topic": "Objectives",
+      "requirement": "Provide an explicit statement of the objective(s) or question(s) the review addresses.",
+      "target_sections": ["Introduction", "Background", "Objectives", "Methods"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "explicit_objective_or_question",
+          "description": "States the explicit review objective(s), research question(s), or PICO/PECO components.",
+          "patterns": [
+            "objective|aim(s|ed)?\\s+(of\\s+this|to)|research\\s+question|rq\\d|this\\s+(systematic\\s+)?review\\s+(aims|seeks|evaluates|investigates|examines)|pico|the\\s+purpose\\s+of\\s+this"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "we explore this area",
+        "the paper looks at"
+      ]
+    },
+    {
+      "id": "5",
+      "item_number": 5,
+      "section": "Methods",
+      "topic": "Eligibility criteria",
+      "requirement": "Specify the inclusion and exclusion criteria for the review and how studies were grouped for the syntheses.",
+      "target_sections": ["Methods", "Methodology", "Eligibility Criteria", "Inclusion and Exclusion Criteria", "Materials and Methods"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "inclusion_criteria",
+          "description": "Specifies criteria required for studies to be included.",
+          "patterns": [
+            "inclusion\\s+criteria|included\\s+if|eligible\\s+(studies|articles|papers)|studies\\s+were\\s+included"
+          ]
+        },
+        {
+          "name": "exclusion_criteria",
+          "description": "Specifies criteria used to exclude studies.",
+          "patterns": [
+            "exclusion\\s+criteria|excluded\\s+if|studies\\s+were\\s+excluded|we\\s+excluded"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "relevant studies were selected",
+        "appropriate articles were included",
+        "studies were filtered based on relevance"
+      ]
+    },
+    {
+      "id": "6",
+      "item_number": 6,
+      "section": "Methods",
+      "topic": "Information sources",
+      "requirement": "Specify all databases, registers, websites, organisations, reference lists and other sources searched or consulted to identify studies. Specify the date when each source was last searched or consulted.",
+      "target_sections": ["Methods", "Methodology", "Search Strategy", "Data Sources", "Information Sources", "Materials and Methods"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "database_names",
+          "description": "Names specific bibliographic databases, registers, or websites searched.",
+          "patterns": [
+            "pubmed|medline|embase|scopus|web\\s+of\\s+science|cochrane|ieee(\\s+xplore)?|science\\s*direct|google\\s+scholar|cinahl|psycinfo|acm|springer|wiley|arxiv|dimensions|eric|cab\\s+abstracts|agris"
+          ]
+        },
+        {
+          "name": "search_date",
+          "description": "Specifies the exact date or month/year when sources were last searched.",
+          "patterns": [
+            "\\b(19|20)\\d{2}\\b",
+            "\\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\\b",
+            "last\\s+searched"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "a comprehensive search was conducted",
+        "relevant databases were searched",
+        "literature was searched systematically",
+        "electronic databases were queried"
+      ]
+    },
+    {
+      "id": "7",
+      "item_number": 7,
+      "section": "Methods",
+      "topic": "Search strategy",
+      "requirement": "Present the full search strategies for all databases, registers and websites, including any filters and limits used.",
+      "target_sections": ["Methods", "Methodology", "Search Strategy", "Appendix", "Supplementary"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "search_terms_or_boolean_query",
+          "description": "Provides actual search strings, keywords, Boolean operators (AND/OR), or MeSH terms.",
+          "patterns": [
+            "\\b(AND|OR|NOT)\\b|search\\s+(string|query|terms?)|keywords?|mesh|boolean"
+          ]
+        },
+        {
+          "name": "filters_or_limits",
+          "description": "Mentions filters or limits applied (e.g. language, publication years, document type) or full strategy reference.",
+          "patterns": [
+            "filter|limit|restrict|language|english|peer-?reviewed|date\\s+range|publication\\s+(year|date)|appendix|supplementary"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "appropriate keywords were used",
+        "relevant search terms were applied",
+        "keywords related to the topic"
+      ]
+    },
+    {
+      "id": "8",
+      "item_number": 8,
+      "section": "Methods",
+      "topic": "Selection process",
+      "requirement": "Specify the methods used to decide whether a study met the inclusion criteria of the review, including how many reviewers screened each record and each report retrieved, whether they worked independently, and if applicable, details of automation tools used in the process.",
+      "target_sections": ["Methods", "Methodology", "Study Selection", "Screening"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "screening_stages",
+          "description": "Describes screening steps (e.g. title/abstract screening followed by full-text review).",
+          "patterns": [
+            "title(\\s+and|\\/)?\\s*abstract|full-?text|screen(ed|ing)|duplicate"
+          ]
+        },
+        {
+          "name": "reviewer_count_and_independence",
+          "description": "States how many reviewers screened records, whether independently, and how disagreements were resolved.",
+          "patterns": [
+            "(two|three|multiple|\\d+)\\s+(independent\\s+)?(reviewers?|authors?|researchers?|investigators?)|independent(ly)?|disagreement|consensus|third\\s+(reviewer|author)|rayyan|covidence"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "studies were screened by the authors",
+        "articles were reviewed for eligibility"
+      ]
+    },
+    {
+      "id": "9",
+      "item_number": 9,
+      "section": "Methods",
+      "topic": "Data collection process",
+      "requirement": "Specify the methods used to collect data from reports, including how many reviewers collected data from each report, whether they worked independently, any processes for obtaining or confirming data from study investigators, and if applicable, details of automation tools used in the process.",
+      "target_sections": ["Methods", "Methodology", "Data Extraction", "Data Collection"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "extraction_method_or_form",
+          "description": "Describes the data extraction form, standardized sheet, or tool used.",
+          "patterns": [
+            "data\\s+(extraction|collection)|extracted\\s+(using|into|via)|standardized\\s+(form|sheet|template)|spreadsheet|excel|covidence"
+          ]
+        },
+        {
+          "name": "extractor_count_and_independence",
+          "description": "Specifies how many reviewers extracted data and whether independently or verified.",
+          "patterns": [
+            "(two|three|multiple|\\d+)\\s+(independent\\s+)?(reviewers?|authors?|extractors?)|independent(ly)?|cross-?check|discrepanc|consensus|contact(ed|ing)\\s+(study\\s+)?(authors?|investigators?)"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "data were extracted from the included studies",
+        "relevant information was collected"
+      ]
+    },
+    {
+      "id": "10a",
+      "item_number": 10,
+      "section": "Methods",
+      "topic": "Data items (outcomes)",
+      "requirement": "List and define all outcomes for which data were sought. Specify whether all results that were compatible with each outcome domain in each study were sought (e.g. for all measures, time points, analyses), and if not, the methods used to decide which results to collect.",
+      "target_sections": ["Methods", "Methodology", "Data Extraction", "Outcomes", "Data Items"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "outcomes_defined",
+          "description": "Lists and defines the primary and/or secondary outcomes for which data were sought.",
+          "patterns": [
+            "outcome(s)?|endpoint(s)?|primary\\s+(outcome|metric|measure)|secondary\\s+outcome|performance\\s+metric|yield|accuracy|efficiency|mortality|efficacy"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "relevant outcomes were recorded",
+        "main results were extracted"
+      ]
+    },
+    {
+      "id": "10b",
+      "item_number": 10,
+      "section": "Methods",
+      "topic": "Data items (other variables)",
+      "requirement": "List and define all other variables for which data were sought (e.g. participant and intervention characteristics, funding sources). Describe any assumptions made about any missing or unclear information.",
+      "target_sections": ["Methods", "Methodology", "Data Extraction", "Data Items"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "study_and_intervention_variables",
+          "description": "Lists non-outcome variables extracted (e.g., author, year, country, sample size, intervention/system characteristics, funding).",
+          "patterns": [
+            "(author|year|country|location|sample\\s+size|population|participant|intervention|study\\s+design|characteristic|variable|parameter|funding)"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "study characteristics were extracted",
+        "general information was recorded"
+      ]
+    },
+    {
+      "id": "11",
+      "item_number": 11,
+      "section": "Methods",
+      "topic": "Study risk of bias assessment",
+      "requirement": "Specify the methods used to assess risk of bias in the included studies, including details of the tool(s) used, how many reviewers assessed each study and whether they worked independently, and if applicable, details of automation tools used in the process.",
+      "target_sections": ["Methods", "Methodology", "Risk of Bias", "Quality Assessment"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "bias_or_quality_tool",
+          "description": "Names the specific risk of bias or quality assessment tool/scale used.",
+          "patterns": [
+            "risk\\s+of\\s+bias|rob\\s*2|robins-?i|newcastle-?ottawa|nos|jbi|joanna\\s+briggs|cochrane\\s+(risk\\s+of\\s+bias|tool)|quadas|jadad|quality\\s+assessment\\s+(tool|checklist|scale)|casp"
+          ]
+        },
+        {
+          "name": "reviewer_assessment_process",
+          "description": "Specifies how many reviewers assessed risk of bias and whether independently.",
+          "patterns": [
+            "(two|three|\\d+)\\s+(independent\\s+)?(reviewers?|authors?)|independent(ly)?|disagreement|consensus"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "study quality was assessed",
+        "risk of bias was evaluated"
+      ]
+    },
+    {
+      "id": "12",
+      "item_number": 12,
+      "section": "Methods",
+      "topic": "Effect measures",
+      "requirement": "Specify for each outcome the effect measure(s) (e.g. risk ratio, mean difference) used in the synthesis or presentation of results.",
+      "target_sections": ["Methods", "Methodology", "Statistical Analysis", "Data Synthesis"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": true,
+      "required_elements": [
+        {
+          "name": "effect_measure_specified",
+          "description": "Specifies the statistical effect measure(s) used (e.g. RR, OR, HR, MD, SMD, Hedges' g, correlation).",
+          "patterns": [
+            "risk\\s+ratio|odds\\s+ratio|hazard\\s+ratio|mean\\s+difference|standardized\\s+mean\\s+difference|hedges|cohen'?s\\s+d|effect\\s+size|relative\\s+risk|\\b(RR|OR|HR|MD|SMD)\\b|weighted\\s+mean"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "effect sizes were calculated",
+        "statistical outcomes were compared"
+      ]
+    },
+    {
+      "id": "13a",
+      "item_number": 13,
+      "section": "Methods",
+      "topic": "Synthesis methods (eligibility for synthesis)",
+      "requirement": "Describe the processes used to decide which studies were eligible for each synthesis (e.g. tabulating the study intervention characteristics and comparing against the planned groups for each synthesis (item 5)).",
+      "target_sections": ["Methods", "Methodology", "Data Synthesis", "Synthesis Methods"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "synthesis_grouping_process",
+          "description": "Explains how studies were grouped, categorized, or selected for specific syntheses or meta-analyses.",
+          "patterns": [
+            "synthesi[sz]|group(ed|ing)|categoriz|sub-?group|tabulat|eligible\\s+for\\s+(each\\s+)?synthesis|pooled\\s+when"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "studies were synthesized",
+        "data were combined"
+      ]
+    },
+    {
+      "id": "13b",
+      "item_number": 13,
+      "section": "Methods",
+      "topic": "Synthesis methods (data preparation)",
+      "requirement": "Describe any methods required to prepare the data for presentation or synthesis, such as handling of missing summary statistics, or data conversions.",
+      "target_sections": ["Methods", "Methodology", "Data Synthesis", "Statistical Analysis"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "data_conversion_or_missing_handling",
+          "description": "Describes handling of missing statistics, unit conversions, standard deviation derivations, or data standardization.",
+          "patterns": [
+            "missing\\s+(data|statistics|values|sd|standard\\s+deviation)|convert(ed|ing)|conversion|imput(e|ed|ation)|transform|median\\s+to\\s+mean|standardiz"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "data were prepared for analysis",
+        "data were cleaned"
+      ]
+    },
+    {
+      "id": "13c",
+      "item_number": 13,
+      "section": "Methods",
+      "topic": "Synthesis methods (tabulation & display)",
+      "requirement": "Describe any methods used to tabulate or visually display results of individual studies and syntheses.",
+      "target_sections": ["Methods", "Methodology", "Data Synthesis", "Statistical Analysis"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "visual_or_tabular_display_methods",
+          "description": "Describes tables, forest plots, funnel plots, charts, or diagrams used to display study/synthesis results.",
+          "patterns": [
+            "forest\\s+plot|funnel\\s+plot|tabulat|summary\\s+table|visual(ly|ize|ization)|chart|graph|diagram|heatmap"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "results were presented in tables and figures"
+      ]
+    },
+    {
+      "id": "13d",
+      "item_number": 13,
+      "section": "Methods",
+      "topic": "Synthesis methods (statistical synthesis & software)",
+      "requirement": "Describe any methods used to synthesize results and provide a rationale for the choice(s). If meta-analysis was performed, describe the model(s), method(s) to identify the presence and extent of statistical heterogeneity, and software package(s) used.",
+      "target_sections": ["Methods", "Methodology", "Statistical Analysis", "Data Synthesis", "Meta-Analysis"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": true,
+      "required_elements": [
+        {
+          "name": "statistical_model_and_heterogeneity",
+          "description": "Specifies fixed-effect or random-effects model and heterogeneity metrics (I-squared, Cochran's Q, tau-squared).",
+          "patterns": [
+            "random-?effects?|fixed-?effect|der\\s*simonian|mantel-?haenszel|inverse\\s+variance|i2|i\\^2|i-squared|cochran'?s?\\s+q|tau|heterogeneity"
+          ]
+        },
+        {
+          "name": "software_package",
+          "description": "Names the statistical software/package used (e.g. RevMan, R meta/metafor, Stata, SPSS, Python).",
+          "patterns": [
+            "revman|review\\s+manager|\\br\\b\\s*(software|version|package|meta|metafor)|stata|spss|comprehensive\\s+meta-?analysis|cma|python|jasp|jamovi"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "meta-analysis was performed",
+        "statistical analysis was conducted using standard software"
+      ]
+    },
+    {
+      "id": "13e",
+      "item_number": 13,
+      "section": "Methods",
+      "topic": "Synthesis methods (exploring heterogeneity)",
+      "requirement": "Describe any methods used to explore possible causes of heterogeneity among study results (e.g. subgroup analysis, meta-regression).",
+      "target_sections": ["Methods", "Methodology", "Statistical Analysis", "Subgroup Analysis"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": true,
+      "required_elements": [
+        {
+          "name": "heterogeneity_exploration_method",
+          "description": "Specifies subgroup analysis, meta-regression, or moderator analysis.",
+          "patterns": [
+            "sub-?group\\s+analys|meta-?regression|moderator\\s+analys|stratified\\s+analys|explore\\s+(possible\\s+)?causes\\s+of\\s+heterogeneity"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "heterogeneity was investigated",
+        "differences between studies were examined"
+      ]
+    },
+    {
+      "id": "13f",
+      "item_number": 13,
+      "section": "Methods",
+      "topic": "Synthesis methods (sensitivity analyses)",
+      "requirement": "Describe any sensitivity analyses conducted to assess robustness of the synthesized results.",
+      "target_sections": ["Methods", "Methodology", "Statistical Analysis", "Sensitivity Analysis"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": true,
+      "required_elements": [
+        {
+          "name": "sensitivity_analysis_method",
+          "description": "Describes sensitivity analyses (e.g. leave-one-out, excluding high risk of bias studies).",
+          "patterns": [
+            "sensitivity\\s+analys|leave-?one-?out|robustness|excluding\\s+(high\\s+risk|outlier)"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "robustness was checked"
+      ]
+    },
+    {
+      "id": "14",
+      "item_number": 14,
+      "section": "Methods",
+      "topic": "Reporting bias assessment",
+      "requirement": "Describe any methods used to assess risk of bias due to missing results in a synthesis (arising from reporting biases).",
+      "target_sections": ["Methods", "Methodology", "Statistical Analysis", "Publication Bias"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "publication_or_reporting_bias_method",
+          "description": "Specifies methods such as funnel plots, Egger's test, Begg's test, or trim-and-fill.",
+          "patterns": [
+            "publication\\s+bias|reporting\\s+bias|funnel\\s+plot|egger|begg|trim\\s*(and|&)\\s*fill|small-?study\\s+effect|missing\\s+results"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "publication bias was checked"
+      ]
+    },
+    {
+      "id": "15",
+      "item_number": 15,
+      "section": "Methods",
+      "topic": "Certainty assessment",
+      "requirement": "Describe any methods used to assess certainty (or confidence) in the body of evidence for an outcome.",
+      "target_sections": ["Methods", "Methodology", "Certainty Assessment", "GRADE"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "certainty_framework",
+          "description": "Specifies framework used to assess certainty/confidence of evidence (e.g., GRADE).",
+          "patterns": [
+            "grade|certainty\\s+(of|in)\\s+(the\\s+)?(body\\s+of\\s+)?evidence|confidence\\s+in\\s+(the\\s+)?evidence|grading\\s+of\\s+recommendations"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "strength of evidence was considered"
+      ]
+    },
+    {
+      "id": "16a",
+      "item_number": 16,
+      "section": "Results",
+      "topic": "Study selection (flow & counts)",
+      "requirement": "Describe the results of the search and selection process, from the number of records identified in the search to the number of studies included in the review, ideally using a flow diagram.",
+      "target_sections": ["Results", "Study Selection", "Search Results"],
+      "check_type": "rule_based",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "selection_counts",
+          "description": "Reports numerical counts of records identified, screened, and finally included.",
+          "patterns": [
+            "\\b\\d[\\d,]*\\s+(records?|articles?|studies|papers)\\s+(were\\s+)?(identified|retrieved|found|screened|included)",
+            "duplicates?\\s+(were\\s+)?removed|full-?text"
+          ]
+        },
+        {
+          "name": "flow_diagram_reference",
+          "description": "References a PRISMA flow diagram or figure depicting study selection.",
+          "patterns": [
+            "flow\\s*(diagram|chart)|prisma\\s+flow|fig(\\.|ure)?\\s*\\d+"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "many studies were found and some were included",
+        "several articles met the criteria"
+      ]
+    },
+    {
+      "id": "16b",
+      "item_number": 16,
+      "section": "Results",
+      "topic": "Study selection (excluded studies)",
+      "requirement": "Cite studies that might appear to meet the inclusion criteria, but which were excluded, and explain why they were excluded.",
+      "target_sections": ["Results", "Study Selection", "Discussion"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "excluded_studies_cited_with_reasons",
+          "description": "Cites specific excluded full-text studies or provides explicit breakdown of exclusion reasons with citations/list.",
+          "patterns": [
+            "excluded\\s+(at\\s+full-?text|because|due\\s+to|for\\s+the\\s+following)|reasons?\\s+for\\s+exclusion"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "irrelevant studies were excluded",
+        "some studies did not meet criteria"
+      ]
+    },
+    {
+      "id": "17",
+      "item_number": 17,
+      "section": "Results",
+      "topic": "Study characteristics",
+      "requirement": "Cite each included study and present its characteristics.",
+      "target_sections": ["Results", "Study Characteristics", "Characteristics of Included Studies"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "included_study_citations_and_table",
+          "description": "Presents characteristics (e.g., design, sample, setting, year) and citations for each included study.",
+          "patterns": [
+            "table\\s+\\d+|characteristics\\s+of\\s+(the\\s+)?included\\s+studies|summarized\\s+in\\s+table"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "the included studies varied in design"
+      ]
+    },
+    {
+      "id": "18",
+      "item_number": 18,
+      "section": "Results",
+      "topic": "Risk of bias in studies",
+      "requirement": "Present assessments of risk of bias for each included study.",
+      "target_sections": ["Results", "Risk of Bias", "Quality Assessment"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "per_study_bias_results",
+          "description": "Presents risk of bias or quality assessment scores/ratings for the included studies.",
+          "patterns": [
+            "(low|moderate|high|unclear|some\\s+concerns)\\s+risk\\s+of\\s+bias|quality\\s+(score|assessment|rating)|rob\\s+assessment"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "most studies were of acceptable quality"
+      ]
+    },
+    {
+      "id": "19",
+      "item_number": 19,
+      "section": "Results",
+      "topic": "Results of individual studies",
+      "requirement": "For all outcomes, present, for each study: (a) summary statistics for each group (where appropriate) and (b) an effect estimate and its precision (e.g. confidence/credible interval), ideally using structured tables or plots.",
+      "target_sections": ["Results", "Outcomes", "Findings"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "individual_study_statistics_or_estimates",
+          "description": "Presents individual study summary statistics, effect estimates, and precision (e.g. CI) in text, tables, or forest plots.",
+          "patterns": [
+            "95%\\s*ci|confidence\\s+interval|forest\\s+plot|table\\s+\\d+|mean\\s*[±\\+\\-]|sd|effect\\s+estimate"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "individual studies showed positive results"
+      ]
+    },
+    {
+      "id": "20a",
+      "item_number": 20,
+      "section": "Results",
+      "topic": "Results of syntheses (contributing studies summary)",
+      "requirement": "For each synthesis, briefly summarise the characteristics and risk of bias among contributing studies.",
+      "target_sections": ["Results", "Synthesis", "Meta-Analysis"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "synthesis_study_summary",
+          "description": "Summarizes characteristics and/or risk of bias of the subset of studies contributing to each synthesis.",
+          "patterns": [
+            "contributing\\s+studies|across\\s+the\\s+\\d+\\s+studies|among\\s+included\\s+studies|risk\\s+of\\s+bias"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "the synthesized studies showed a trend"
+      ]
+    },
+    {
+      "id": "20b",
+      "item_number": 20,
+      "section": "Results",
+      "topic": "Results of syntheses (statistical synthesis & heterogeneity)",
+      "requirement": "Present results of all statistical syntheses conducted. If meta-analysis was done, present for each the summary estimate and its precision (e.g. confidence/credible interval) and measures of statistical heterogeneity. If comparing groups, describe the direction of the effect.",
+      "target_sections": ["Results", "Meta-Analysis", "Statistical Synthesis"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": true,
+      "required_elements": [
+        {
+          "name": "pooled_estimate_and_ci",
+          "description": "Presents the pooled summary estimate with confidence/credible interval and p-value.",
+          "patterns": [
+            "pooled|summary\\s+(estimate|effect)|overall\\s+effect|95%\\s*ci|confidence\\s+interval"
+          ]
+        },
+        {
+          "name": "heterogeneity_statistic",
+          "description": "Reports statistical heterogeneity metrics such as I-squared, Q, or tau-squared.",
+          "patterns": [
+            "i2|i\\^2|i-squared|heterogeneity|p\\s*[<>=]"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "meta-analysis showed significant improvement"
+      ]
+    },
+    {
+      "id": "20c",
+      "item_number": 20,
+      "section": "Results",
+      "topic": "Results of syntheses (heterogeneity investigations)",
+      "requirement": "Present results of all investigations of possible causes of heterogeneity among study results.",
+      "target_sections": ["Results", "Subgroup Analysis", "Meta-Regression"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": true,
+      "required_elements": [
+        {
+          "name": "subgroup_or_metaregression_results",
+          "description": "Presents quantitative or structured results of subgroup analyses or meta-regression.",
+          "patterns": [
+            "sub-?group|meta-?regression|moderator|p\\s*[<>=]|interaction"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "subgroups were compared"
+      ]
+    },
+    {
+      "id": "20d",
+      "item_number": 20,
+      "section": "Results",
+      "topic": "Results of syntheses (sensitivity analyses)",
+      "requirement": "Present results of all sensitivity analyses conducted to assess the robustness of the synthesized results.",
+      "target_sections": ["Results", "Sensitivity Analysis"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": true,
+      "required_elements": [
+        {
+          "name": "sensitivity_results",
+          "description": "Reports findings from sensitivity analyses and whether main estimates remained robust.",
+          "patterns": [
+            "sensitivity\\s+analys|leave-?one-?out|remained\\s+(robust|consistent|unchanged|significant)"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "results were robust"
+      ]
+    },
+    {
+      "id": "21",
+      "item_number": 21,
+      "section": "Results",
+      "topic": "Reporting biases",
+      "requirement": "Present assessments of risk of bias due to missing results (arising from reporting biases) for each synthesis assessed.",
+      "target_sections": ["Results", "Publication Bias"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "publication_bias_results",
+          "description": "Presents funnel plot symmetry, Egger/Begg p-values, or reporting bias findings.",
+          "patterns": [
+            "funnel\\s+plot|egger|begg|publication\\s+bias|asymmetr|symmetr"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "no major bias was detected"
+      ]
+    },
+    {
+      "id": "22",
+      "item_number": 22,
+      "section": "Results",
+      "topic": "Certainty of evidence",
+      "requirement": "Present assessments of certainty (or confidence) in the body of evidence for each outcome assessed.",
+      "target_sections": ["Results", "Certainty of Evidence", "GRADE"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "certainty_ratings",
+          "description": "Reports certainty/quality of evidence ratings (e.g. high, moderate, low, very low certainty via GRADE).",
+          "patterns": [
+            "(high|moderate|low|very\\s+low)\\s+(certainty|quality\\s+of\\s+evidence|confidence)|grade\\s+(assessment|table|summary)"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "evidence was moderate"
+      ]
+    },
+    {
+      "id": "23a",
+      "item_number": 23,
+      "section": "Discussion",
+      "topic": "Discussion (general interpretation)",
+      "requirement": "Provide a general interpretation of the results in the context of other evidence.",
+      "target_sections": ["Discussion", "Conclusion"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "interpretation_in_context",
+          "description": "Interprets main findings and compares them against prior studies or existing theory.",
+          "patterns": [
+            "consistent\\s+with|in\\s+line\\s+with|contrary\\s+to|previous\\s+(studies|reviews?|findings)|our\\s+findings\\s+(suggest|demonstrate|indicate|show)"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "the results are interesting"
+      ]
+    },
+    {
+      "id": "23b",
+      "item_number": 23,
+      "section": "Discussion",
+      "topic": "Discussion (limitations of evidence)",
+      "requirement": "Discuss any limitations of the evidence included in the review.",
+      "target_sections": ["Discussion", "Limitations"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "evidence_limitations",
+          "description": "Discusses limitations of the primary studies/included evidence (e.g. small samples, heterogeneity, high bias).",
+          "patterns": [
+            "limitation(s)?\\s+of\\s+(the\\s+)?(included\\s+)?(studies|evidence)|heterogeneity|small\\s+sample|risk\\s+of\\s+bias|study\\s+quality"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "there are some limitations"
+      ]
+    },
+    {
+      "id": "23c",
+      "item_number": 23,
+      "section": "Discussion",
+      "topic": "Discussion (limitations of review processes)",
+      "requirement": "Discuss any limitations of the review processes used.",
+      "target_sections": ["Discussion", "Limitations"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "review_process_limitations",
+          "description": "Discusses limitations of the review methodology itself (e.g. English-only restriction, limited databases, grey literature).",
+          "patterns": [
+            "limitation(s)?\\s+of\\s+(this|our)\\s+review|language\\s+(restriction|bias|limit)|english\\s+only|grey\\s+literature|database|search\\s+strateg"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "this review has limitations"
+      ]
+    },
+    {
+      "id": "23d",
+      "item_number": 23,
+      "section": "Discussion",
+      "topic": "Discussion (implications)",
+      "requirement": "Discuss implications of the results for practice, policy, and future research.",
+      "target_sections": ["Discussion", "Conclusion", "Implications", "Future Work"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "practice_policy_or_research_implications",
+          "description": "States concrete implications for practice, policy, implementation, or future research.",
+          "patterns": [
+            "implication|future\\s+(research|work|studies)|practice|policy|policymakers|practitioners|recommend"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "more work is needed in the future"
+      ]
+    },
+    {
+      "id": "24a",
+      "item_number": 24,
+      "section": "Other Information",
+      "topic": "Registration and protocol (registration)",
+      "requirement": "Provide registration information for the review, including register name and registration number, or state that the review was not registered.",
+      "target_sections": ["Methods", "Other Information", "Registration", "Abstract", "Declarations"],
+      "check_type": "rule_based",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "registry_name_and_id_or_nonregistration",
+          "description": "Provides registry name and registration number (e.g., PROSPERO CRD..., OSF, INPLASY) or explicitly states not registered.",
+          "patterns": [
+            "prospero|crd\\d{8,}|osf\\.io|inplasy|researchregistry|not\\s+registered|was\\s+not\\s+registered|no\\s+registration"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "this review followed prisma guidelines",
+        "the review was registered prior to starting"
+      ]
+    },
+    {
+      "id": "24b",
+      "item_number": 24,
+      "section": "Other Information",
+      "topic": "Registration and protocol (protocol access)",
+      "requirement": "Indicate where the review protocol can be accessed, or state that a protocol was not prepared.",
+      "target_sections": ["Methods", "Other Information", "Registration", "Declarations"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "protocol_access_or_absence",
+          "description": "States where the protocol can be accessed (URL/DOI/supplement) or explicitly states no protocol was prepared.",
+          "patterns": [
+            "protocol\\s+(can\\s+be\\s+accessed|is\\s+available|was\\s+published|was\\s+not\\s+prepared|no\\s+protocol)|https?://|doi\\.org|supplementary"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "a protocol was developed"
+      ]
+    },
+    {
+      "id": "24c",
+      "item_number": 24,
+      "section": "Other Information",
+      "topic": "Registration and protocol (amendments)",
+      "requirement": "Describe and explain any amendments to information provided at registration or in the protocol.",
+      "target_sections": ["Methods", "Other Information", "Registration", "Declarations"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "protocol_amendments_statement",
+          "description": "Describes amendments/deviations from the protocol or explicitly states there were no amendments.",
+          "patterns": [
+            "amendment|deviation|change(s)?\\s+(from|to)\\s+(the\\s+)?protocol|no\\s+(amendments|deviations|changes)"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "minor adjustments were made"
+      ]
+    },
+    {
+      "id": "25",
+      "item_number": 25,
+      "section": "Other Information",
+      "topic": "Support",
+      "requirement": "Describe sources of financial or non-financial support for the review, and the role of the funders or sponsors in the review.",
+      "target_sections": ["Funding", "Acknowledgements", "Declarations", "Other Information", "Support"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "funding_source_or_none",
+          "description": "Names funding grants/sponsors or explicitly states no external funding was received.",
+          "patterns": [
+            "funding|funded\\s+by|grant|supported\\s+by|sponsor|no\\s+(external\\s+)?funding|received\\s+no\\s+funding"
+          ]
+        },
+        {
+          "name": "funder_role",
+          "description": "States the role of funders/sponsors (or declares funders had no role).",
+          "patterns": [
+            "role\\s+of\\s+(the\\s+)?funder|funder(s)?\\s+had\\s+no\\s+role|not\\s+applicable|no\\s+funding"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "the authors thank their institutions"
+      ]
+    },
+    {
+      "id": "26",
+      "item_number": 26,
+      "section": "Other Information",
+      "topic": "Competing interests",
+      "requirement": "Declare any competing interests of review authors.",
+      "target_sections": ["Competing Interests", "Conflict of Interest", "Declarations", "Other Information"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "competing_interests_declaration",
+          "description": "Explicitly declares conflicts/competing interests or states none exist.",
+          "patterns": [
+            "competing\\s+interests?|conflict(s)?\\s+of\\s+interest|declare\\s+no|no\\s+competing\\s+interests?|no\\s+conflict"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "ethics approval was obtained"
+      ]
+    },
+    {
+      "id": "27",
+      "item_number": 27,
+      "section": "Other Information",
+      "topic": "Availability of data, code and other materials",
+      "requirement": "Report which of the following are publicly available and where they can be found: template data collection forms; data extracted from included studies; data used for all analyses; analytic code; any other materials used in the review.",
+      "target_sections": ["Data Availability", "Availability of Data", "Declarations", "Other Information", "Supplementary"],
+      "check_type": "llm_plus_verifier",
+      "is_meta_analysis_only": false,
+      "required_elements": [
+        {
+          "name": "materials_availability_and_location",
+          "description": "Reports availability and location (e.g. GitHub, OSF, supplementary files, upon request) of extracted data, code, or forms.",
+          "patterns": [
+            "data\\s+availability|available\\s+(at|in|from|upon|on)|github|osf|zenodo|figshare|supplementary\\s+(material|file|data)|analytic\\s+code|all\\s+data\\s+(generated|analyzed)"
+          ]
+        }
+      ],
+      "vague_phrases": [
+        "materials are kept by the authors"
+      ]
+    }
+  ]
+}
